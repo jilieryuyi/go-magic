@@ -25,3 +25,13 @@ func TestZipAndTextDetection(t *testing.T) {
 	if !IsMarkdown([]byte("# Title\n\n## Another")){t.Fatal("Markdown not detected")}
 	if !IsText([]byte("hello world")){t.Fatal("text not detected")}
 }
+
+func TestPDGZipArchiveRecognition(t *testing.T) {
+	var b bytes.Buffer
+	w:=zip.NewWriter(&b)
+	for name,body:=range map[string]string{"pages/001.pdg":"page","pages/002.jpg":"image","__MACOSX/._003.pdg":"ignored"} {
+		f,err:=w.Create(name); if err!=nil {t.Fatal(err)}; if _,err=f.Write([]byte(body));err!=nil{t.Fatal(err)}
+	}
+	if err:=w.Close();err!=nil{t.Fatal(err)}
+	if !IsPDGArchive(b.Bytes()){t.Fatal("PDG ZIP archive not detected")}
+}
