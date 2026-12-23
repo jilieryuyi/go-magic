@@ -11,6 +11,9 @@ import (
 	_ "image/gif"
 	_ "image/jpeg"
 	_ "image/png"
+	_ "golang.org/x/image/bmp"
+	_ "golang.org/x/image/tiff"
+	_ "golang.org/x/image/webp"
 	"io"
 	"path"
 
@@ -102,7 +105,7 @@ func IsMarkdown(b []byte) bool {
 	s:=strings.ReplaceAll(strings.ReplaceAll(string(b),"\r\n","\n"),"\r","\n"); lines:=strings.Split(s,"\n"); atx,fence,table,ref:=0,0,0,0
 	for _,l:=range lines {t:=strings.TrimSpace(l); if t==""{continue}; if strings.HasPrefix(t,"#"){i:=0;for i<len(t)&&t[i]=='#'&&i<6{i++};if i>0&&i<len(t)&&t[i]==' '{atx++}}
 		if strings.HasPrefix(t,"```")||strings.HasPrefix(t,"~~~"){fence++}
-		if strings.Contains(t,"|")&&strings.Contains(t,"-"){c:=strings.NewReplacer("|",""," :","","-",""," ","").Replace(t);if c==""&&strings.Count(t,"-")>=3{table++}}
+		if strings.Contains(t,"|")&&strings.Contains(t,"-"){c:=strings.NewReplacer("|","","-",""," ","",":","").Replace(t);if c==""&&strings.Count(t,"-")>=3{table++}}
 		if strings.HasPrefix(t,"["){i:=strings.Index(t,"]:");if i>1&&strings.TrimSpace(t[i+2:])!=""{ref++}}
 	}
 	if fence>=2||table>=1||atx>=2||ref>=2{return true}; if atx>0{for _,l:=range lines{t:=strings.TrimSpace(l);if strings.HasPrefix(t,"- ")||strings.HasPrefix(t,"* ")||strings.HasPrefix(t,"> ")||strings.Contains(t,"**")||strings.Contains(t,"]("){return true}}}; return false
