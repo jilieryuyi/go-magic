@@ -68,7 +68,7 @@ Pass the file bytes and one of the `FileType` constants below. The function retu
 
 ### Design notes
 
-- The public surface is intentionally small: `Is` and the file-type string constants.
+- The public surface is intentionally small: `FileType`, `Is`, and the typed file-format constants.
 - Format-specific sniffers and archive inspection helpers are package-private.
 - ZIP-based formats are inspected as archives instead of being identified by the ZIP signature alone.
 - Detection is content sniffing, not full document validation. Use the relevant format parser to validate and process the complete file.
@@ -108,7 +108,7 @@ func main() {
 对外只提供一个格式判断函数：
 
 ```go
-func Is(content []byte, fileType string) bool
+func Is(content []byte, fileType FileType) bool
 ```
 
 传入文件内容字节和对应的 `FileType` 类型常量。遇到空内容、未知格式、损坏的容器文件或不匹配的格式时，返回 `false`。格式名称不区分大小写，并会忽略首尾空白。
@@ -146,7 +146,7 @@ func Is(content []byte, fileType string) bool
 
 ### 设计说明
 
-- 对外 API 保持精简：只公开 `Is` 和文件类型字符串常量。
+- 对外 API 保持精简：只公开 `FileType`、`Is` 和强类型文件格式常量。
 - 各格式专用的魔数判断、容器检查和辅助方法均为包内私有实现。
 - 对 ZIP 容器格式会进一步检查内部目录和文件内容，不会仅凭 ZIP 文件头误判为 EPUB、ODT、OFD、DOCX、PPTX 或 XLSX。
 - 本库负责文件内容特征识别，不代替完整的文档解析与合法性校验；实际读取和处理文件时，仍应使用对应格式的解析器。
