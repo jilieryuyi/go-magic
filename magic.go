@@ -23,41 +23,43 @@ import (
 )
 
 
+type FileType string
+
 const (
-	FileTypeZIP      = "zip"
-	FileTypeOLE2     = "ole2"
-	FileTypeRTF      = "rtf"
-	FileTypeHTML     = "html"
-	FileTypeMOBI     = "mobi"
-	FileTypeAZW3     = "azw3"
-	FileTypePDF      = "pdf"
-	FileTypeDjVu     = "djvu"
-	FileTypeCBR      = "cbr"
-	FileTypeEMF      = "emf"
-	FileTypeWMF      = "wmf"
-	FileTypeCHM      = "chm"
-	FileTypeLIT      = "lit"
-	FileTypeFB2      = "fb2"
-	FileTypeEPUB     = "epub"
-	FileTypeODT      = "odt"
-	FileTypeOFD      = "ofd"
-	FileTypeCSV      = "csv"
-	FileTypeMarkdown = "markdown"
-	FileTypeText     = "text"
-	FileTypePDG           = "pdg"
-	FileTypePDGPage       = "pdg-page"
-	FileTypePDGArchive    = "pdg-archive"
-	FileTypeDOCX     = "docx"
-	FileTypePPTX     = "pptx"
-	FileTypeXLSX     = "xlsx"
+	FileTypeZIP FileType = "zip"
+	FileTypeOLE2 FileType = "ole2"
+	FileTypeRTF FileType = "rtf"
+	FileTypeHTML FileType = "html"
+	FileTypeMOBI FileType = "mobi"
+	FileTypeAZW3 FileType = "azw3"
+	FileTypePDF FileType = "pdf"
+	FileTypeDjVu FileType = "djvu"
+	FileTypeCBR FileType = "cbr"
+	FileTypeEMF FileType = "emf"
+	FileTypeWMF FileType = "wmf"
+	FileTypeCHM FileType = "chm"
+	FileTypeLIT FileType = "lit"
+	FileTypeFB2 FileType = "fb2"
+	FileTypeEPUB FileType = "epub"
+	FileTypeODT FileType = "odt"
+	FileTypeOFD FileType = "ofd"
+	FileTypeCSV FileType = "csv"
+	FileTypeMarkdown FileType = "markdown"
+	FileTypeText FileType = "text"
+	FileTypePDG FileType = "pdg"
+	FileTypePDGPage FileType = "pdg-page"
+	FileTypePDGArchive FileType = "pdg-archive"
+	FileTypeDOCX FileType = "docx"
+	FileTypePPTX FileType = "pptx"
+	FileTypeXLSX FileType = "xlsx"
 )
 
 // Is reports whether content matches fileType. Unknown types return false.
-func Is(content []byte, fileType string) bool {
+func Is(content []byte, fileType FileType) bool {
 	if len(content) == 0 {
 		return false
 	}
-	switch strings.ToLower(strings.TrimSpace(fileType)) {
+	switch FileType(strings.ToLower(strings.TrimSpace(string(fileType)))) {
 	case FileTypeZIP:
 		return isZip(content)
 	case FileTypeOLE2:
