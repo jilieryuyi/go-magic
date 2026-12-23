@@ -44,7 +44,9 @@ const (
 	FileTypeCSV      = "csv"
 	FileTypeMarkdown = "markdown"
 	FileTypeText     = "text"
-	FileTypePDG      = "pdg"
+	FileTypePDG           = "pdg"
+	FileTypePDGPage       = "pdg-page"
+	FileTypePDGArchive    = "pdg-archive"
 	FileTypeDOCX     = "docx"
 	FileTypePPTX     = "pptx"
 	FileTypeXLSX     = "xlsx"
@@ -98,6 +100,10 @@ func Is(content []byte, fileType string) bool {
 		return isText(content)
 	case FileTypePDG:
 		return isPDGPage(content) || isPDGArchive(content)
+	case FileTypePDGPage:
+		return isPDGPage(content)
+	case FileTypePDGArchive:
+		return isPDGArchive(content)
 	case FileTypeDOCX:
 		return isZipArchive(content, isDocx)
 	case FileTypePPTX:
