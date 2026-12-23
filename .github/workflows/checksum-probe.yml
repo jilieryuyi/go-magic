@@ -25,7 +25,7 @@ jobs:
 
           go 1.25.0
 
-          require github.com/jilieryuyi/go-magic v0.0.0-20261223003652-bc080161d0b
+          require github.com/jilieryuyi/go-magic v0.0.0-20261223003652-bc080161d0b7
           EOF
           go mod download github.com/jilieryuyi/go-magic
           cp go.sum "$GITHUB_WORKSPACE/module-checksum.txt"
