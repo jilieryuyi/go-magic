@@ -3,6 +3,8 @@ package magic
 import (
 	"archive/zip"
 	"bytes"
+	"image"
+	"image/png"
 	"testing"
 )
 
@@ -90,6 +92,29 @@ func TestIsZipContainerFormats(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			if !Is(zipFixture(t, tt.files), tt.fileType) { t.Fatalf("%s was not detected", tt.name) }
 		})
+	}
+}
+
+func TestIsPDGSpecificTypes(t *testing.T) {
+	var imageBytes bytes.Buffer
+	img := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	if err := png.Encode(&imageBytes, img); err != nil {
+		t.Fatal(err)
+	}
+	page := imageBytes.Bytes()
+	if !Is(page, FileTypePDGPage) || !Is(page, FileTypePDG) {
+		t.Fatal("PDG page should match the page-specific and generic types")
+	}
+	if Is(page, FileTypePDGArchive) {
+		t.Fatal("PDG page must not match the archive-specific type")
+	}
+
+	archive := zipFixture(t, map[string]string{"pages/001.pdg": "page"})
+	if !Is(archive, FileTypePDGArchive) || !Is(archive, FileTypePDG) {
+		t.Fatal("PDG archive should match the archive-specific and generic types")
+	}
+	if Is(archive, FileTypePDGPage) {
+		t.Fatal("PDG archive must not match the page-specific type")
 	}
 }
 
