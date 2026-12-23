@@ -28,10 +28,12 @@ func main() {
 The only detection function is:
 
 ```go
-func Is(content []byte, fileType string) bool
+type FileType string
+
+func Is(content []byte, fileType FileType) bool
 ```
 
-Pass the file bytes and one of the string constants below. The function returns `false` for empty content, unknown file types, malformed containers, or content that does not match the requested format. File type names are case-insensitive and surrounding whitespace is ignored.
+Pass the file bytes and one of the `FileType` constants below. The function returns `false` for empty content, unknown file types, malformed containers, or content that does not match the requested format. File type names are case-insensitive and surrounding whitespace is ignored.
 
 ### Supported file types
 
@@ -109,7 +111,7 @@ func main() {
 func Is(content []byte, fileType string) bool
 ```
 
-传入文件内容字节和对应的字符串常量。遇到空内容、未知格式、损坏的容器文件或不匹配的格式时，返回 `false`。格式名称不区分大小写，并会忽略首尾空白。
+传入文件内容字节和对应的 `FileType` 类型常量。遇到空内容、未知格式、损坏的容器文件或不匹配的格式时，返回 `false`。格式名称不区分大小写，并会忽略首尾空白。
 
 ### 支持的文件格式
 
