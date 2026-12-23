@@ -52,6 +52,9 @@ const (
 
 // Is reports whether content matches fileType. Unknown types return false.
 func Is(content []byte, fileType string) bool {
+	if len(content) == 0 {
+		return false
+	}
 	switch strings.ToLower(strings.TrimSpace(fileType)) {
 	case FileTypeZIP:
 		return isZip(content)
