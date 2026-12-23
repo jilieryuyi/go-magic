@@ -23,7 +23,8 @@ func zipFixture(t *testing.T, files map[string]string) []byte {
 
 func TestIsBinaryFormats(t *testing.T) {
 	tests := []struct {
-		name, fileType string
+		name string
+		fileType FileType
 		content []byte
 	}{
 		{"PDF", FileTypePDF, []byte("%PDF-1.7\n................................")},
@@ -60,12 +61,12 @@ func TestIsBookFormats(t *testing.T) {
 
 func TestIsNormalizesFileType(t *testing.T) {
 	pdf := []byte("%PDF-1.7\n................................")
-	if !Is(pdf, " PDF ") { t.Fatal("file type should be trimmed and case-insensitive") }
+	if !Is(pdf, FileType(" PDF ")) { t.Fatal("file type should be trimmed and case-insensitive") }
 	if Is([]byte("not a PDF"), FileTypePDF) { t.Fatal("plain text must not be detected as PDF") }
 }
 
 func TestIsTextFormats(t *testing.T) {
-	tests := []struct { name, fileType string; content []byte }{
+	tests := []struct { name string; fileType FileType; content []byte }{
 		{"HTML", FileTypeHTML, []byte("<!doctype html><html></html>")},
 		{"FB2", FileTypeFB2, []byte(`<?xml version="1.0"?><FictionBook></FictionBook>`)},
 		{"CSV", FileTypeCSV, []byte("name,age\nAda,36\nGrace,40\n")},
@@ -80,7 +81,7 @@ func TestIsTextFormats(t *testing.T) {
 }
 
 func TestIsZipContainerFormats(t *testing.T) {
-	tests := []struct { name, fileType string; files map[string]string }{
+	tests := []struct { name string; fileType FileType; files map[string]string }{
 		{"EPUB", FileTypeEPUB, map[string]string{"META-INF/container.xml":"<container/>"}},
 		{"ODT", FileTypeODT, map[string]string{"mimetype":"application/vnd.oasis.opendocument.text","content.xml":"<office:document-content/>"}},
 		{"OFD", FileTypeOFD, map[string]string{"OFD.xml":"<OFD/>","Doc_0/Document.xml":"<Document/>"}},
@@ -128,14 +129,14 @@ func TestIsPDGArchive(t *testing.T) {
 }
 
 func TestIsRejectsUnknownAndMalformedInput(t *testing.T) {
-	for _, fileType := range []string{"", "unknown", " PDF ", "not-a-format"} {
+	for _, fileType := range []FileType{"", "unknown", " PDF ", "not-a-format"} {
 		if Is(nil, fileType) { t.Errorf("Is(nil, %q) = true, want false", fileType) }
 	}
-	if Is([]byte("ordinary bytes"), "unknown") { t.Fatal("unknown file type must return false") }
+	if Is([]byte("ordinary bytes"), FileType("unknown")) { t.Fatal("unknown file type must return false") }
 	if Is([]byte("PK\x03\x04broken"), FileTypeDOCX) { t.Fatal("malformed ZIP must not be detected as DOCX") }
 }
 
-func TestFileTypeConstantsAreStrings(t *testing.T) {
-	var fileType string = FileTypePDF
-	if fileType != "pdf" { t.Fatalf("FileTypePDF = %q", fileType) }
+func TestFileTypeConstantsUseDedicatedType(t *testing.T) {
+	var fileType FileType = FileTypePDF
+	if string(fileType) != "pdf" { t.Fatalf("FileTypePDF = %q", fileType) }
 }
