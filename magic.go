@@ -6,12 +6,15 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/csv"
+	"errors"
 	"image"
 	_ "image/gif"
 	_ "image/jpeg"
 	_ "image/png"
 	"io"
 	"path"
+
+	"github.com/nwaples/rardecode/v2"
 	"strings"
 	"unicode/utf8"
 )
@@ -108,15 +111,24 @@ func IsMarkdown(b []byte) bool {
 func IsWMF(b []byte) bool { return len(b)>=4 && bytes.Equal(b[:4],[]byte{0xd7,0xcd,0xc6,0x9a}) }
 func IsPDGPage(b []byte) bool { _, _, err := image.DecodeConfig(bytes.NewReader(b)); return err == nil }
 func IsPDGArchive(b []byte) bool {
-	if len(b)<4 || !IsZip(b) { return false }
-	z,e:=zip.NewReader(bytes.NewReader(b),int64(len(b))); if e!=nil{return false}
+	var names []string
+	if IsZip(b) {
+		z,e:=zip.NewReader(bytes.NewReader(b),int64(len(b))); if e!=nil{return false}
+		for _,f:=range z.File { if f.Name!="" { names=append(names,f.Name) } }
+	} else if IsCBR(b) {
+		rr,e:=rardecode.NewReader(bytes.NewReader(b)); if e!=nil{return false}
+		for { h,e:=rr.Next(); if errors.Is(e,io.EOF){break}; if e!=nil{return false}; if !h.IsDir {names=append(names,h.Name)} }
+	} else { return false }
 	pdg,other:=0,0
-	for _,f:=range z.File { n:=strings.ToLower(strings.TrimSpace(f.Name)); ext:=path.Ext(n)
-		if ext==".pdg" || ext==".pdz" {pdg++} else if ext==".jpg"||ext==".jpeg"||ext==".png"||ext==".gif"||ext==".bmp"||ext==".webp"||ext==".tif"||ext==".tiff" {other++}
+	for _,name:=range names { ext:=strings.ToLower(path.Ext(name))
+		if ext==".pdg" || ext==".pdz" {pdg++} else if isImageExt(ext) {other++}
 	}
 	return pdg>0 && pdg>=other
 }
-
+func isImageExt(ext string) bool {
+	switch ext {case ".jpg",".jpeg",".png",".gif",".bmp",".webp",".tif",".tiff": return true}
+	return false
+}
 func IsDocx(z *zip.Reader) bool { if z==nil{return false}; for _,f:=range z.File {if strings.Contains(f.Name,"word/"){return true}}; return false }
 func IsPptx(z *zip.Reader) bool { if z==nil{return false}; for _,f:=range z.File {if strings.Contains(f.Name,"ppt/"){return true}}; return false }
 func IsXlsx(z *zip.Reader) bool { if z==nil{return false}; for _,f:=range z.File {if strings.Contains(f.Name,"xl/"){return true}}; return false }
