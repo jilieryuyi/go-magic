@@ -75,7 +75,7 @@ func IsEpub(z *zip.Reader) bool {
 }
 func IsOdtData(b []byte) bool {if !IsZip(b){return false}; return IsOdtSource(bytes.NewReader(b),int64(len(b)))}
 func IsOdtSource(ra io.ReaderAt,size int64) bool {
-	if ra==nil || size<4{return false}; var h [4]byte; if _,e:=ra.ReadAt(h[:],0);e!=nil && e!=io.EOF{return false}; if !IsZip(h[:]){return false}
+	if ra==nil || size<4{return false}; var h [4]byte; n,e:=ra.ReadAt(h[:],0); if n<4 || (e!=nil && e!=io.EOF){return false}; if !IsZip(h[:]){return false}
 	z,e:=zip.NewReader(ra,size); if e!=nil{return false}
 	var content *zip.File
 	for _,f:=range z.File {switch f.Name {case "mimetype": r,e:=f.Open(); if e==nil {b,_:=io.ReadAll(io.LimitReader(r,256)); _=r.Close(); if strings.HasPrefix(strings.TrimSpace(string(b)),"application/vnd.oasis.opendocument.text"){return true}}; case "content.xml": content=f}}
