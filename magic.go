@@ -100,3 +100,15 @@ func IsMarkdown(b []byte) bool {
 	}
 	if fence>=2||table>=1||atx>=2||ref>=2{return true}; if atx>0{for _,l:=range lines{t:=strings.TrimSpace(l);if strings.HasPrefix(t,"- ")||strings.HasPrefix(t,"* ")||strings.HasPrefix(t,"> ")||strings.Contains(t,"**")||strings.Contains(t,"]("){return true}}}; return false
 }
+
+func IsWMF(b []byte) bool { return len(b)>=4 && bytes.Equal(b[:4],[]byte{0xd7,0xcd,0xc6,0x9a}) }
+func IsPDGPage(b []byte) bool { return false /* PDG page payload decoding is format-engine specific. */ }
+func IsPDGArchive(b []byte) bool {
+	if len(b)<4 || !IsZip(b) { return false }
+	z,e:=zip.NewReader(bytes.NewReader(b),int64(len(b))); if e!=nil{return false}
+	pdg,other:=0,0
+	for _,f:=range z.File { n:=strings.ToLower(strings.TrimSpace(f.Name)); ext:=path.Ext(n)
+		if ext==".pdg" || ext==".pdz" {pdg++} else if ext==".jpg"||ext==".jpeg"||ext==".png"||ext==".gif"||ext==".bmp"||ext==".webp"||ext==".tif"||ext==".tiff" {other++}
+	}
+	return pdg>0 && pdg>=other
+}
