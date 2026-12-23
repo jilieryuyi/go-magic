@@ -6,6 +6,10 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/csv"
+	"image"
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
 	"io"
 	"path"
 	"strings"
@@ -78,7 +82,7 @@ func IsOdtSource(ra io.ReaderAt,size int64) bool {
 	if content==nil{return false}; r,e:=content.Open(); if e!=nil{return false}; b,_:=io.ReadAll(io.LimitReader(r,4096)); _=r.Close(); return bytes.Contains(b,[]byte("office:document-content"))
 }
 func IsOFDData(b []byte) bool {if len(b)<4 || !IsZip(b){return false}; z,e:=zip.NewReader(bytes.NewReader(b),int64(len(b))); return e==nil && looksLikeOFD(z)}
-func IsOFDSource(ra io.ReaderAt,size int64) bool {if ra==nil || size<4{return false}; var h [4]byte; if _,e:=ra.ReadAt(h[:],0);e!=nil && e!=io.EOF{return false}; if !IsZip(h[:]){return false}; z,e:=zip.NewReader(ra,size); return e==nil && looksLikeOFD(z)}
+func IsOFDSource(ra io.ReaderAt,size int64) bool {if ra==nil || size<4{return false}; var h [4]byte; n,e:=ra.ReadAt(h[:],0); if n<4 || (e!=nil && e!=io.EOF){return false}; if !IsZip(h[:]){return false}; z,e:=zip.NewReader(ra,size); return e==nil && looksLikeOFD(z)}
 func looksLikeOFD(z *zip.Reader) bool {
 	if z==nil{return false}; entry,doc,oo:=false,false,false
 	for _,f:=range z.File {n:=strings.Trim(strings.ReplaceAll(f.Name,"\\","/"),"/"); if n==""{continue}; base:=strings.ToLower(path.Base(n)); if base=="[content_types].xml"{oo=true}; if strings.EqualFold(n,"OFD.xml"){entry=true}; if base=="document.xml"{doc=true}}
@@ -102,7 +106,7 @@ func IsMarkdown(b []byte) bool {
 }
 
 func IsWMF(b []byte) bool { return len(b)>=4 && bytes.Equal(b[:4],[]byte{0xd7,0xcd,0xc6,0x9a}) }
-func IsPDGPage(b []byte) bool { return false /* PDG page payload decoding is format-engine specific. */ }
+func IsPDGPage(b []byte) bool { _, _, err := image.DecodeConfig(bytes.NewReader(b)); return err == nil }
 func IsPDGArchive(b []byte) bool {
 	if len(b)<4 || !IsZip(b) { return false }
 	z,e:=zip.NewReader(bytes.NewReader(b),int64(len(b))); if e!=nil{return false}
@@ -112,3 +116,7 @@ func IsPDGArchive(b []byte) bool {
 	}
 	return pdg>0 && pdg>=other
 }
+
+func IsDocx(z *zip.Reader) bool { if z==nil{return false}; for _,f:=range z.File {if strings.Contains(f.Name,"word/"){return true}}; return false }
+func IsPptx(z *zip.Reader) bool { if z==nil{return false}; for _,f:=range z.File {if strings.Contains(f.Name,"ppt/"){return true}}; return false }
+func IsXlsx(z *zip.Reader) bool { if z==nil{return false}; for _,f:=range z.File {if strings.Contains(f.Name,"xl/"){return true}}; return false }
