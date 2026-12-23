@@ -58,6 +58,8 @@ Pass the file bytes and one of the string constants below. The function returns 
 | `FileTypeMarkdown` | `"markdown"` | Markdown |
 | `FileTypeText` | `"text"` | Plain text |
 | `FileTypePDG` | `"pdg"` | PDG page image or PDG archive |
+| `FileTypePDGPage` | `"pdg-page"` | PDG single-page image |
+| `FileTypePDGArchive` | `"pdg-archive"` | ZIP/RAR archive containing PDG pages |
 | `FileTypeDOCX` | `"docx"` | Microsoft Word OOXML |
 | `FileTypePPTX` | `"pptx"` | Microsoft PowerPoint OOXML |
 | `FileTypeXLSX` | `"xlsx"` | Microsoft Excel OOXML |
@@ -134,6 +136,8 @@ func Is(content []byte, fileType string) bool
 | `FileTypeMarkdown` | `"markdown"` | Markdown 文档 |
 | `FileTypeText` | `"text"` | 纯文本 |
 | `FileTypePDG` | `"pdg"` | PDG 页面图像或 PDG 书籍压缩包 |
+| `FileTypePDGPage` | `"pdg-page"` | 单页 PDG 图像 |
+| `FileTypePDGArchive` | `"pdg-archive"` | 包含 PDG 页的 ZIP/RAR 压缩包 |
 | `FileTypeDOCX` | `"docx"` | Microsoft Word OOXML 文档 |
 | `FileTypePPTX` | `"pptx"` | Microsoft PowerPoint OOXML 文档 |
 | `FileTypeXLSX` | `"xlsx"` | Microsoft Excel OOXML 表格 |
