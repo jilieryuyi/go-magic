@@ -41,6 +41,27 @@ func TestIsBinaryFormats(t *testing.T) {
 	}
 }
 
+func TestIsBookFormats(t *testing.T) {
+	mobi := make([]byte, 78)
+	copy(mobi[60:64], "BOOK")
+	copy(mobi[64:68], "MOBI")
+	if !Is(mobi, FileTypeMOBI) { t.Fatal("MOBI was not detected") }
+
+	azw3 := make([]byte, 98)
+	copy(azw3[60:64], "BOOK")
+	copy(azw3[64:68], "MOBI")
+	azw3[77] = 1 // one Palm database record
+	azw3[16], azw3[17], azw3[18], azw3[19] = 'M', 'O', 'B', 'I'
+	azw3[39] = 8 // MOBI header identifies KF8
+	if !Is(azw3, FileTypeAZW3) { t.Fatal("AZW3 was not detected") }
+}
+
+func TestIsNormalizesFileType(t *testing.T) {
+	pdf := []byte("%PDF-1.7\n................................")
+	if !Is(pdf, " PDF ") { t.Fatal("file type should be trimmed and case-insensitive") }
+	if Is([]byte("not a PDF"), FileTypePDF) { t.Fatal("plain text must not be detected as PDF") }
+}
+
 func TestIsTextFormats(t *testing.T) {
 	tests := []struct { name, fileType string; content []byte }{
 		{"HTML", FileTypeHTML, []byte("<!doctype html><html></html>")},
