@@ -123,13 +123,20 @@ func IsPDGArchive(b []byte) bool {
 		for { h,e:=rr.Next(); if errors.Is(e,io.EOF){break}; if e!=nil{return false}; if !h.IsDir {names=append(names,h.Name)} }
 	} else { return false }
 	pdg,other:=0,0
-	for _,name:=range names { ext:=strings.ToLower(path.Ext(name))
-		if ext==".pdg" || ext==".pdz" {pdg++} else if isImageExt(ext) {other++}
+	for _,name:=range names {
+		if isPDGMember(name) { pdg++ } else if isImageEntry(name) { other++ }
 	}
 	return pdg>0 && pdg>=other
 }
-func isImageExt(ext string) bool {
-	switch ext {case ".jpg",".jpeg",".png",".gif",".bmp",".webp",".tif",".tiff": return true}
+func isPDGMember(name string) bool {
+	if name=="" || strings.HasSuffix(name,"/") || strings.HasPrefix(name,"__MACOSX/") || strings.Contains(name,"/__MACOSX/") { return false }
+	base:=path.Base(name); if base=="" || strings.HasPrefix(base,".") { return false }
+	ext:=strings.ToLower(path.Ext(base)); return ext==".pdg" || ext==".pdz"
+}
+func isImageEntry(name string) bool {
+	if name=="" || strings.HasSuffix(name,"/") || strings.HasPrefix(name,"__MACOSX/") || strings.Contains(name,"/__MACOSX/") { return false }
+	base:=path.Base(name); if base=="" || strings.HasPrefix(base,".") { return false }
+	switch strings.ToLower(path.Ext(base)) { case ".jpg",".jpeg",".jpe",".jfif",".png",".gif",".bmp",".tif",".tiff",".webp": return true }
 	return false
 }
 func IsDocx(z *zip.Reader) bool { if z==nil{return false}; for _,f:=range z.File {if strings.Contains(f.Name,"word/"){return true}}; return false }
