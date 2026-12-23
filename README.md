@@ -1,0 +1,2 @@
+# go-magic
+magic
