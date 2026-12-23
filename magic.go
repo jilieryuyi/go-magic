@@ -15,7 +15,6 @@ import (
 	_ "golang.org/x/image/tiff"
 	_ "golang.org/x/image/webp"
 	"io"
-	"archive/zip"
 	"path"
 
 	"github.com/nwaples/rardecode/v2"
