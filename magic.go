@@ -52,6 +52,12 @@ const (
 	FileTypeDOCX FileType = "docx"
 	FileTypePPTX FileType = "pptx"
 	FileTypeXLSX FileType = "xlsx"
+	FileTypeVSDX FileType = "vsdx"
+	FileTypeVSTX FileType = "vstx"
+	FileTypeVSSX FileType = "vssx"
+	FileTypeVSD FileType = "vsd"
+	FileTypeVST FileType = "vst"
+	FileTypeVSS FileType = "vss"
 )
 
 // Is reports whether content matches fileType. Unknown types return false.
@@ -112,6 +118,14 @@ func Is(content []byte, fileType FileType) bool {
 		return isZipArchive(content, isPptx)
 	case FileTypeXLSX:
 		return isZipArchive(content, isXlsx)
+	case FileTypeVSDX:
+		return isZipArchive(content, isVisioDrawing)
+	case FileTypeVSTX:
+		return isZipArchive(content, isVisioTemplate)
+	case FileTypeVSSX:
+		return isZipArchive(content, isVisioStencil)
+	case FileTypeVSD, FileTypeVST, FileTypeVSS:
+		return isLegacyVisio(content)
 	default:
 		return false
 	}
@@ -123,6 +137,47 @@ func isZipArchive(content []byte, match func(*zip.Reader) bool) bool {
 	}
 	z, err := zip.NewReader(bytes.NewReader(content), int64(len(content)))
 	return err == nil && match(z)
+}
+
+
+func isVisioContentType(z *zip.Reader, contentType string) bool {
+	if z == nil {
+		return false
+	}
+	for _, f := range z.File {
+		if f.Name != "[Content_Types].xml" {
+			continue
+		}
+		r, err := f.Open()
+		if err != nil {
+			return false
+		}
+		data, err := io.ReadAll(io.LimitReader(r, 1<<20))
+		_ = r.Close()
+		return err == nil && bytes.Contains(data, []byte(contentType))
+	}
+	return false
+}
+
+func isVisioDrawing(z *zip.Reader) bool {
+	return isVisioContentType(z, "application/vnd.ms-visio.drawing.main+xml")
+}
+
+func isVisioTemplate(z *zip.Reader) bool {
+	return isVisioContentType(z, "application/vnd.ms-visio.template.main+xml")
+}
+
+func isVisioStencil(z *zip.Reader) bool {
+	return isVisioContentType(z, "application/vnd.ms-visio.stencil.main+xml")
+}
+
+// Legacy Visio files are OLE Compound File containers. The VisioDocument
+// stream name is stored as UTF-16LE in the compound-file directory.
+func isLegacyVisio(b []byte) bool {
+	if !isOle2(b) {
+		return false
+	}
+	return bytes.Contains(b, []byte("V\x00i\x00s\x00i\x00o\x00D\x00o\x00c\x00u\x00m\x00e\x00n\x00t\x00"))
 }
 
 func isZip(b []byte) bool {
