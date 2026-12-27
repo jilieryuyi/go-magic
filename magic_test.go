@@ -113,13 +113,20 @@ func TestIsVisioFormats(t *testing.T) {
 				"[Content_Types].xml": `<?xml version="1.0"?><Types><Override ContentType="` + tt.contentType + `"/></Types>`,
 				"visio/document.xml": "<VisioDocument/>",
 			})
+			if !Is(data, FileTypeVSDX) {
+				t.Fatalf("%s was not detected as the unified VSDX family", tt.name)
+			}
 			if !Is(data, tt.fileType) {
-				t.Fatalf("%s was not detected", tt.name)
+				t.Fatalf("%s was not detected by its exact subtype", tt.name)
 			}
 			for _, other := range tests {
 				if other.fileType != tt.fileType && Is(data, other.fileType) {
-					t.Fatalf("%s was incorrectly detected as %s", tt.name, other.name)
+					t.Fatalf("%s was incorrectly detected as exact subtype %s", tt.name, other.name)
 				}
+			}
+			family, subtype := DetectVisio(data)
+			if family != FileTypeVSDX || subtype != tt.fileType {
+				t.Fatalf("DetectVisio() = (%q, %q), want (%q, %q)", family, subtype, FileTypeVSDX, tt.fileType)
 			}
 		})
 	}
@@ -127,11 +134,18 @@ func TestIsVisioFormats(t *testing.T) {
 	legacy := append([]byte{0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1}, []byte("V\x00i\x00s\x00i\x00o\x00D\x00o\x00c\x00u\x00m\x00e\x00n\x00t\x00")...)
 	for _, fileType := range []FileType{FileTypeVSD, FileTypeVST, FileTypeVSS} {
 		if !Is(legacy, fileType) {
-			t.Errorf("legacy Visio content was not detected as %s", fileType)
+			t.Errorf("legacy Visio family was not detected through %s", fileType)
 		}
+	}
+	family, subtype := DetectVisio(legacy)
+	if family != FileTypeVSD || subtype != FileTypeVSD {
+		t.Fatalf("legacy DetectVisio() = (%q, %q), want (%q, %q)", family, subtype, FileTypeVSD, FileTypeVSD)
 	}
 	if Is([]byte{0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1}, FileTypeVSD) {
 		t.Fatal("generic OLE2 content must not be detected as Visio")
+	}
+	if family, subtype := DetectVisio([]byte("not Visio")); family != "" || subtype != "" {
+		t.Fatalf("non-Visio DetectVisio() = (%q, %q), want empty types", family, subtype)
 	}
 }
 
