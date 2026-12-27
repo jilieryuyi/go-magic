@@ -124,7 +124,7 @@ func TestIsVisioFormats(t *testing.T) {
 		})
 	}
 
-	legacy := append([]byte{0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1}, []byte("V\\x00i\\x00s\\x00i\\x00o\\x00D\\x00o\\x00c\\x00u\\x00m\\x00e\\x00n\\x00t\\x00")...)
+	legacy := append([]byte{0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1}, []byte("V\x00i\x00s\x00i\x00o\x00D\x00o\x00c\x00u\x00m\x00e\x00n\x00t\x00")...)
 	for _, fileType := range []FileType{FileTypeVSD, FileTypeVST, FileTypeVSS} {
 		if !Is(legacy, fileType) {
 			t.Errorf("legacy Visio content was not detected as %s", fileType)
