@@ -119,16 +119,67 @@ func Is(content []byte, fileType FileType) bool {
 	case FileTypeXLSX:
 		return isZipArchive(content, isXlsx)
 	case FileTypeVSDX:
-		return isZipArchive(content, isVisioDrawing)
+		return isVisioOOXML(content)
 	case FileTypeVSTX:
-		return isZipArchive(content, isVisioTemplate)
+		return isVisioSubtype(content, isVisioTemplate)
 	case FileTypeVSSX:
-		return isZipArchive(content, isVisioStencil)
-	case FileTypeVSD, FileTypeVST, FileTypeVSS:
+		return isVisioSubtype(content, isVisioStencil)
+	case FileTypeVSD:
+		return isLegacyVisio(content)
+	case FileTypeVST, FileTypeVSS:
+		// Legacy Visio files are intentionally normalized to the VSD family.
+		// Keep these historical checks as backward-compatible family aliases.
 		return isLegacyVisio(content)
 	default:
 		return false
 	}
+}
+
+// DetectVisio identifies a Visio file and returns its normalized family and subtype.
+ // Legacy OLE Visio files are normalized to (FileTypeVSD, FileTypeVSD), because
+ // their shared VisioDocument stream does not reliably distinguish VSD, VST, and VSS.
+ // OOXML Visio files return FileTypeVSDX as the family and their exact subtype.
+ // Non-Visio content returns empty file types.
+func DetectVisio(content []byte) (family, subtype FileType) {
+	if len(content) == 0 {
+		return "", ""
+	}
+	if isLegacyVisio(content) {
+		return FileTypeVSD, FileTypeVSD
+	}
+	z, err := zip.NewReader(bytes.NewReader(content), int64(len(content)))
+	if err != nil {
+		return "", ""
+	}
+	switch {
+	case isVisioDrawing(z):
+		return FileTypeVSDX, FileTypeVSDX
+	case isVisioTemplate(z):
+		return FileTypeVSDX, FileTypeVSTX
+	case isVisioStencil(z):
+		return FileTypeVSDX, FileTypeVSSX
+	default:
+		return "", ""
+	}
+}
+
+func isVisioOOXML(content []byte) bool {
+	if len(content) == 0 {
+		return false
+	}
+	z, err := zip.NewReader(bytes.NewReader(content), int64(len(content)))
+	if err != nil {
+		return false
+	}
+	return isVisioDrawing(z) || isVisioTemplate(z) || isVisioStencil(z)
+}
+
+func isVisioSubtype(content []byte, match func(*zip.Reader) bool) bool {
+	if len(content) == 0 {
+		return false
+	}
+	z, err := zip.NewReader(bytes.NewReader(content), int64(len(content)))
+	return err == nil && match(z)
 }
 
 func isZipArchive(content []byte, match func(*zip.Reader) bool) bool {
