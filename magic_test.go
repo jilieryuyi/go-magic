@@ -96,6 +96,45 @@ func TestIsZipContainerFormats(t *testing.T) {
 	}
 }
 
+
+func TestIsVisioFormats(t *testing.T) {
+	tests := []struct {
+		name string
+		fileType FileType
+		contentType string
+	}{
+		{"VSDX", FileTypeVSDX, "application/vnd.ms-visio.drawing.main+xml"},
+		{"VSTX", FileTypeVSTX, "application/vnd.ms-visio.template.main+xml"},
+		{"VSSX", FileTypeVSSX, "application/vnd.ms-visio.stencil.main+xml"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := zipFixture(t, map[string]string{
+				"[Content_Types].xml": `<?xml version="1.0"?><Types><Override ContentType="` + tt.contentType + `"/></Types>`,
+				"visio/document.xml": "<VisioDocument/>",
+			})
+			if !Is(data, tt.fileType) {
+				t.Fatalf("%s was not detected", tt.name)
+			}
+			for _, other := range tests {
+				if other.fileType != tt.fileType && Is(data, other.fileType) {
+					t.Fatalf("%s was incorrectly detected as %s", tt.name, other.name)
+				}
+			}
+		})
+	}
+
+	legacy := append([]byte{0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1}, []byte("V\\x00i\\x00s\\x00i\\x00o\\x00D\\x00o\\x00c\\x00u\\x00m\\x00e\\x00n\\x00t\\x00")...)
+	for _, fileType := range []FileType{FileTypeVSD, FileTypeVST, FileTypeVSS} {
+		if !Is(legacy, fileType) {
+			t.Errorf("legacy Visio content was not detected as %s", fileType)
+		}
+	}
+	if Is([]byte{0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1}, FileTypeVSD) {
+		t.Fatal("generic OLE2 content must not be detected as Visio")
+	}
+}
+
 func TestIsPDGSpecificTypes(t *testing.T) {
 	var imageBytes bytes.Buffer
 	img := image.NewRGBA(image.Rect(0, 0, 1, 1))
